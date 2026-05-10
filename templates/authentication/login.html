@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block section %}
+
+<h1> Login Page</h1>
+<section class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h3 class="card-title text-center text-primary mb-4">Login</h3>
+            <form method="POST" action="">
+               {% csrf_token %}
+              <div class="mb-3">
+                <label class="form-label">User Name</label>
+                <!-- <input type="text" name="name" class="form-control" required>  -->
+
+                {{form.username}}
+
+                {% if form.username.errors %}
+
+                 <p style="color: red;" class="small">{{ form.username.errors.0 }}</p>
+
+                 {% endif %}
+                 
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label">Password</label>
+                <!-- <textarea name="description" rows="3" class="form-control" required></textarea> -->
+                 {{form.password}}
+                 {% if form.password.errors %}
+
+                 <p style="color: red;" class="small">{{ form.password.errors.0 }}</p>
+
+                 {% endif %}
+              </div>
+              <div class="text-center mt-4">
+                <button type="submit" class="btn btn-primary px-4">Login</button>
+              </div>
+               {% if msg %}
+
+                 <p style="color: red;" class="small text-center">{{ msg }}</p>
+
+                 {% endif %}
+
+                 <p class="text-center my-3">don't have an account? <a href="{% url 'register' %}" class="text-primary">register now</a></p>
+                 <p class="text-center my-3">did you forgot your password?<a href="{% url 'forgot-password' %}" class="text-primary">Forgot Password</a></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+{% endblock %}

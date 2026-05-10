@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block section %}
+
+<section class="layout_padding">
+  <div class="container">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h2 class="mb-1">Manage Foods</h2>
+        <p class="text-muted mb-0">Edit details or remove foods from the customer menu.</p>
+      </div>
+
+      <a href="{% url 'add-a-food' %}" class="btn btn-warning">
+        <i class="fa fa-plus"></i> Add Food
+      </a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Food</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for food in foods %}
+            <tr>
+              <td>
+                <div class="d-flex align-items-center">
+                  {% if food.photo %}
+                    <img src="{{ food.photo.url }}"
+                         alt="{{ food.name }}"
+                         class="me-3"
+                         style="width:64px;height:64px;object-fit:cover;border-radius:6px;">
+                  {% else %}
+                    <img src="{% static 'images/r3.jpg' %}"
+                         alt="{{ food.name }}"
+                         class="me-3"
+                         style="width:64px;height:64px;object-fit:cover;border-radius:6px;">
+                  {% endif %}
+                  <div>
+                    <strong>{{ food.name }}</strong>
+                    <div class="text-muted small">{{ food.description|truncatechars:70 }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>{{ food.category.name }}</td>
+              <td>Rs. {{ food.price }}</td>
+              <td>
+                {% if food.is_available %}
+                  <span class="badge bg-success">Available</span>
+                {% else %}
+                  <span class="badge bg-secondary">Unavailable</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a href="{% url 'food-detail' food.uuid %}" class="btn btn-sm btn-outline-dark">
+                  View
+                </a>
+                <a href="{% url 'food-edit' food.uuid %}" class="btn btn-sm btn-warning">
+                  Edit
+                </a>
+                <a href="{% url 'food-delete' food.uuid %}"
+                   class="btn btn-sm btn-danger"
+                   onclick="return confirm('Delete this food from the menu?')">
+                  <i class="fa fa-trash"></i> Delete
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5" class="text-center text-muted py-5">
+                No foods added yet.
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

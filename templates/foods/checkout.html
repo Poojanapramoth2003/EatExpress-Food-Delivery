@@ -1,0 +1,194 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block section %}
+
+<section class="food_section layout_padding">
+  <div class="container">
+    <div class="heading_container heading_center mb-5">
+      <h2>Checkout</h2>
+    </div>
+
+    <form method="POST" action="{% url 'checkout' %}">
+      {% csrf_token %}
+
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="card shadow-sm border-0 p-4 mb-4">
+          <h4 class="mb-4">Delivery Address</h4>
+
+            <div class="mb-3">
+              <label class="form-label">Full Name</label>
+              <input type="text"
+                     name="name"
+                     class="form-control"
+                     value="{{ request.user.get_full_name }}"
+                     placeholder="Enter your name"
+                     required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Phone Number</label>
+              <input type="text"
+                     name="phone"
+                     class="form-control"
+                     placeholder="Enter phone number"
+                     required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">House / Building</label>
+              <input type="text"
+                     name="building"
+                     class="form-control"
+                     placeholder="House no / Building name"
+                     required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Street / Landmark</label>
+              <input type="text"
+                     name="street"
+                     class="form-control"
+                     placeholder="Street or landmark"
+                     required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">City</label>
+              <input type="text"
+                     name="city"
+                     class="form-control"
+                     placeholder="City"
+                     required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Pincode</label>
+              <input type="text"
+                     name="pincode"
+                     class="form-control"
+                     placeholder="Pincode"
+                     required>
+            </div>
+
+            <input type="hidden" name="latitude" id="latitude">
+            <input type="hidden" name="longitude" id="longitude">
+
+            <div class="mb-3">
+              <button type="button"
+                      id="gpsButton"
+                      class="btn btn-outline-dark btn-sm">
+                Use GPS Location
+              </button>
+              <small id="gpsStatus" class="text-muted d-block mt-2">
+                Add GPS for more accurate delivery tracking.
+              </small>
+            </div>
+
+            <h5 class="mt-4 mb-3">Payment Method</h5>
+
+            <div class="form-check mb-2">
+              <input class="form-check-input"
+                     type="radio"
+                     name="payment"
+                     id="paymentCod"
+                     value="COD"
+                     checked>
+              <label class="form-check-label" for="paymentCod">
+                Cash on Delivery
+              </label>
+            </div>
+
+            <div class="form-check mb-4">
+              <input class="form-check-input"
+                     type="radio"
+                     name="payment"
+                     id="paymentOnline"
+                     value="Online">
+              <label class="form-check-label" for="paymentOnline">
+                Online Payment
+              </label>
+            </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="card shadow-sm border-0 p-4">
+          <h4 class="mb-4">Order Summary</h4>
+
+          {% for food in cart_items %}
+            <div class="d-flex justify-content-between mb-3">
+              <div>
+                <h6 class="mb-1">{{ food.name }}</h6>
+                <small class="text-muted">{{ food.category.name }}</small>
+              </div>
+
+              <strong>Rs. {{ food.price }}</strong>
+            </div>
+          {% empty %}
+            <p class="text-muted">No items in cart.</p>
+          {% endfor %}
+
+          <hr>
+
+          <div class="d-flex justify-content-between mb-3">
+            <h5>Total Amount</h5>
+            <h5 class="text-warning">Rs. {{ grand_total }}</h5>
+          </div>
+
+          <button type="submit" class="btn btn-warning w-100">
+            Place Order
+          </button>
+        </div>
+      </div>
+    </div>
+
+    </form>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block script %}
+<script>
+  (function () {
+    const gpsButton = document.getElementById("gpsButton");
+    const gpsStatus = document.getElementById("gpsStatus");
+    const latitude = document.getElementById("latitude");
+    const longitude = document.getElementById("longitude");
+
+    if (!gpsButton) {
+      return;
+    }
+
+    gpsButton.addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        gpsStatus.textContent = "GPS is not supported in this browser.";
+        return;
+      }
+
+      gpsStatus.textContent = "Getting GPS location...";
+      gpsButton.disabled = true;
+
+      navigator.geolocation.getCurrentPosition(
+        function (position) {
+          latitude.value = position.coords.latitude.toFixed(6);
+          longitude.value = position.coords.longitude.toFixed(6);
+          gpsStatus.textContent = "GPS location added.";
+          gpsButton.disabled = false;
+        },
+        function () {
+          gpsStatus.textContent = "GPS permission was not allowed. You can still place the order.";
+          gpsButton.disabled = false;
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    });
+  })();
+</script>
+{% endblock %}

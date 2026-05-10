@@ -1,0 +1,38 @@
+{% load static %}
+
+<div class="col-sm-6 col-md-4 mb-4">
+  <div class="box">
+    <div class="img-box">
+      {% if food.photo %}
+        <img src="{{ food.photo.url }}" class="box-img" alt="{{ food.name }}">
+      {% else %}
+        <img src="{% static 'images/r3.jpg' %}" class="box-img" alt="">
+      {% endif %}
+    </div>
+
+    <div class="detail-box">
+      <h4>{{ food.name }}</h4>
+      <p style="font-size:13px; color:#ffbe33; font-weight:600;">Rs. {{ food.price }}</p>
+
+      <div class="d-flex align-items-center gap-2 flex-wrap mt-1">
+        <a href="{% url 'food-detail' food.uuid %}" title="View">
+          <i class="fa fa-arrow-right" aria-hidden="true"></i>
+        </a>
+
+        {% if request.user.is_authenticated %}
+          {% if request.user.role == 'User' %}
+            <a href="{% url 'buy-now' food.uuid %}" title="Buy Now" class="btn btn-sm btn-dark py-0 px-2">Buy</a>
+            <a href="{% url 'add-cart' food.uuid %}" title="Add to Cart" style="font-size:18px;">Cart</a>
+            <a href="{% url 'add-wishlist' food.uuid %}" title="Wishlist" style="font-size:18px;">Wishlist</a>
+          {% endif %}
+
+          {% if request.user.role == 'Admin' or request.user.is_staff or request.user.is_superuser %}
+            <a href="{% url 'food-edit' food.uuid %}" title="Edit" style="font-size:15px;">Edit</a>
+            <a href="{% url 'food-delete' food.uuid %}" title="Delete" style="font-size:15px;"
+               onclick="return confirm('Delete this item?')">Delete</a>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block section %}
+<section class="food_section layout_padding" style="padding-top: 60px; padding-bottom: 80px;">
+  <div class="container">
+    <div class="heading_container heading_center mb-4">
+      <h2>Our <span style="color:#ffbe33;">Full Menu</span></h2>
+      <p class="text-muted">Fresh ingredients, bold flavours, fast delivery.</p>
+
+      {% if request.user.is_authenticated %}
+        {% if request.user.role == 'Admin' or request.user.is_staff or request.user.is_superuser %}
+          <a href="{% url 'add-a-food' %}" class="btn btn-warning mt-3">
+            <i class="fa fa-plus"></i> Add Food
+          </a>
+        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="row">
+      {% for food in foods %}
+        {% include 'foods/partials/food_card.html' with food=food %}
+      {% empty %}
+        <div class="col-12 text-center py-5">
+          <i class="fa fa-cutlery fa-3x text-muted mb-3"></i>
+          <p class="text-muted">No food items available right now. Check back soon!</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

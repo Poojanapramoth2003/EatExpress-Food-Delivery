@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block section %}
+<section class="food_section layout_padding" style="padding-top: 60px; padding-bottom: 90px;">
+  <div class="container">
+    <div class="heading_container heading_center mb-5">
+      <h2>My <span style="color:#ffbe33;">Cart</span></h2>
+    </div>
+
+    {% if cart_items %}
+      <div class="row">
+        <div class="col-lg-8">
+          {% for food in cart_items %}
+            <div class="card shadow-sm border-0 mb-3">
+              <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between gap-3 flex-wrap">
+                  <div class="d-flex align-items-center gap-3">
+                    {% if food.photo %}
+                      <img src="{{ food.photo.url }}"
+                           alt="{{ food.name }}"
+                           style="width:80px;height:80px;object-fit:cover;border-radius:6px;">
+                    {% else %}
+                      <img src="{% static 'images/r3.jpg' %}"
+                           alt="{{ food.name }}"
+                           style="width:80px;height:80px;object-fit:cover;border-radius:6px;">
+                    {% endif %}
+
+                    <div>
+                      <h5 class="mb-1">{{ food.name }}</h5>
+                      <small class="text-muted">{{ food.category.name }}</small>
+                    </div>
+                  </div>
+
+                  <div class="text-end">
+                    <h5 class="text-warning mb-2">Rs. {{ food.price }}</h5>
+                    <a href="{% url 'remove-cart' food.uuid %}" class="btn btn-outline-danger btn-sm">
+                      Remove
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div class="col-lg-4">
+          <div class="card shadow-sm border-0 p-4">
+            <h4 class="mb-4">Cart Summary</h4>
+
+            <div class="d-flex justify-content-between mb-3">
+              <span>Total Items</span>
+              <strong>{{ cart_items|length }}</strong>
+            </div>
+
+            <div class="d-flex justify-content-between mb-4">
+              <span>Total Amount</span>
+              <strong class="text-warning">Rs. {{ grand_total }}</strong>
+            </div>
+
+            <a href="{% url 'checkout' %}" class="btn btn-warning w-100 mb-2">
+              Checkout
+            </a>
+            <a href="{% url 'menu' %}" class="btn btn-outline-dark w-100">
+              Add More Food
+            </a>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="fa fa-shopping-cart fa-3x text-muted mb-3"></i>
+        <h4>Your cart is empty</h4>
+        <p class="text-muted">Add your favourite foods before checkout.</p>
+        <a href="{% url 'menu' %}" class="btn btn-warning px-4">
+          Browse Menu
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

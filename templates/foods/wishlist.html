@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block section %}
+
+<section class="food_section layout_padding">
+  <div class="container">
+    <div class="heading_container heading_center mb-5">
+      <h2>Your Wishlist</h2>
+    </div>
+
+    {% if wishlist_items %}
+      <div class="row">
+        {% for food in wishlist_items %}
+          <div class="col-sm-6 col-lg-4">
+            <div class="box mb-4">
+              <div class="img-box">
+                {% if food.photo %}
+                  <img src="{{ food.photo.url }}"
+                       alt="{{ food.name }}"
+                       class="img-fluid"
+                       style="height:250px;width:100%;object-fit:cover;">
+                {% else %}
+                  <img src="{% static 'images/r3.jpg' %}"
+                       alt="{{ food.name }}"
+                       class="img-fluid"
+                       style="height:250px;width:100%;object-fit:cover;">
+                {% endif %}
+              </div>
+
+              <div class="detail-box p-3">
+                <h5>{{ food.name }}</h5>
+                <p>{{ food.description|truncatechars:80 }}</p>
+                <h6 class="text-warning">Rs. {{ food.price }}</h6>
+
+                <div class="d-flex justify-content-between mt-3">
+                  <a href="{% url 'add-cart' food.uuid %}" class="btn btn-warning">
+                    <i class="fa fa-shopping-cart"></i>
+                    Add to Cart
+                  </a>
+
+                  <a href="{% url 'buy-now' food.uuid %}" class="btn btn-dark">
+                    Buy Now
+                  </a>
+
+                  <a href="{% url 'remove-wishlist' food.uuid %}" class="btn btn-danger">
+                    <i class="fa fa-trash"></i>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="text-center">
+        <h4>Your wishlist is empty</h4>
+
+        <a href="{% url 'home' %}" class="btn btn-warning mt-3">
+          Browse Foods
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
